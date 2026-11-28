@@ -4,9 +4,9 @@ from flet_quill import FletQuill, FletQuillEditor, FletQuillToolbar
 
 def main(page: ft.Page):
 
-    page.theme = ft.Theme(color_scheme_seed="#A0CAFD")
+    page.theme = ft.Theme(color_scheme_seed="#FF0000")
     page.dark_theme = ft.Theme(color_scheme_seed="#A0CAFD")
-    page.theme_mode = ft.ThemeMode.DARK
+    page.theme_mode = ft.ThemeMode.LIGHT
 
     async def get_word_count():
         wc = 0

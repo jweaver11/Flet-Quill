@@ -1,5 +1,6 @@
 import 'package:flet/flet.dart';
 import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart' as mui;
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_quill/quill_delta.dart';
 import 'dart:convert';
@@ -137,7 +138,76 @@ QuillSimpleToolbarConfig _toolbarConfig({
 // right-click under Flet 1.x, so build a compact menu ourselves. A builder is
 // always supplied (empty when the toolbar is disabled) so flutter_quill never
 // falls back to the stock toolbar.
-QuillEditorContextMenuBuilder _contextMenuBuilderFor(Control control) {
+// Flet 1.x draws its theme with the material_ui package, while flutter_quill
+// still uses the Material library bundled with Flutter. Those Theme widgets are
+// unrelated, so Quill would otherwise see Flutter's default (purple, light)
+// theme. Translate Flet's color scheme into a Flutter ThemeData for Quill.
+ThemeData _quillTheme(BuildContext context) {
+  final flet = mui.Theme.of(context);
+  final s = flet.colorScheme;
+  final scheme = ColorScheme(
+    brightness: s.brightness,
+    primary: s.primary,
+    onPrimary: s.onPrimary,
+    primaryContainer: s.primaryContainer,
+    onPrimaryContainer: s.onPrimaryContainer,
+    secondary: s.secondary,
+    onSecondary: s.onSecondary,
+    secondaryContainer: s.secondaryContainer,
+    onSecondaryContainer: s.onSecondaryContainer,
+    tertiary: s.tertiary,
+    onTertiary: s.onTertiary,
+    tertiaryContainer: s.tertiaryContainer,
+    onTertiaryContainer: s.onTertiaryContainer,
+    error: s.error,
+    onError: s.onError,
+    errorContainer: s.errorContainer,
+    onErrorContainer: s.onErrorContainer,
+    surface: s.surface,
+    onSurface: s.onSurface,
+    surfaceDim: s.surfaceDim,
+    surfaceBright: s.surfaceBright,
+    surfaceContainerLowest: s.surfaceContainerLowest,
+    surfaceContainerLow: s.surfaceContainerLow,
+    surfaceContainer: s.surfaceContainer,
+    surfaceContainerHigh: s.surfaceContainerHigh,
+    surfaceContainerHighest: s.surfaceContainerHighest,
+    onSurfaceVariant: s.onSurfaceVariant,
+    outline: s.outline,
+    outlineVariant: s.outlineVariant,
+    shadow: s.shadow,
+    scrim: s.scrim,
+    inverseSurface: s.inverseSurface,
+    onInverseSurface: s.onInverseSurface,
+    inversePrimary: s.inversePrimary,
+    surfaceTint: s.surfaceTint,
+  );
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    brightness: scheme.brightness,
+    fontFamily: flet.textTheme.bodyMedium?.fontFamily,
+    canvasColor: scheme.surface,
+  );
+}
+
+// Localizations plus the translated theme, shared by every Quill widget.
+Widget _quillScope({required BuildContext context, required Widget child}) {
+  return Theme(
+    data: _quillTheme(context),
+    child: Localizations.override(
+      context: context,
+      delegates: const [FlutterQuillLocalizations.delegate],
+      child: child,
+    ),
+  );
+}
+
+// Compact context menu built from the Quill theme above.
+QuillEditorContextMenuBuilder _contextMenuBuilderFor(
+  Control control,
+  ThemeData theme,
+) {
   return (BuildContext context, QuillRawEditorState rawEditorState) {
     if (!control.getBool('enable_selection_toolbar', false)!) {
       return const SizedBox.shrink();
@@ -154,39 +224,42 @@ QuillEditorContextMenuBuilder _contextMenuBuilderFor(Control control) {
           _ => 'Action',
         };
     // Compact, explicitly sized menu so it can never expand over the page.
-    return Stack(
-      children: [
-        Positioned(
-          left: anchor.dx,
-          top: anchor.dy,
-          child: TextFieldTapRegion(
-            child: SizedBox(
-              width: 160,
-              child: Material(
-                elevation: 4,
-                borderRadius: BorderRadius.circular(6),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final item in items)
-                      InkWell(
-                        onTap: item.onPressed,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
+    return Theme(
+      data: theme,
+      child: Stack(
+        children: [
+          Positioned(
+            left: anchor.dx,
+            top: anchor.dy,
+            child: TextFieldTapRegion(
+              child: SizedBox(
+                width: 160,
+                child: Material(
+                  elevation: 4,
+                  borderRadius: BorderRadius.circular(6),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final item in items)
+                        InkWell(
+                          onTap: item.onPressed,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            child: Text(label(item)),
                           ),
-                          child: Text(label(item)),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   };
 }
@@ -262,9 +335,8 @@ class _FletQuillControlState extends State<FletQuillControl> {
 
     return LayoutControl(
       control: widget.control,
-      child: Localizations.override(
+      child: _quillScope(
         context: context,
-        delegates: const [FlutterQuillLocalizations.delegate],
         child: Column(
           crossAxisAlignment: centerToolbar
               ? CrossAxisAlignment.center
@@ -289,9 +361,12 @@ class _FletQuillControlState extends State<FletQuillControl> {
                 config: QuillEditorConfig(
                   placeholder: placeholderText,
                   enableSelectionToolbar: true,
-                  contextMenuBuilder: _contextMenuBuilderFor(widget.control),
+                  contextMenuBuilder: _contextMenuBuilderFor(
+                    widget.control,
+                    _quillTheme(context),
+                  ),
                   textSelectionThemeData: TextSelectionThemeData(
-                    cursorColor: Theme.of(context).colorScheme.primary,
+                    cursorColor: _quillTheme(context).colorScheme.primary,
                   ),
                 ),
               ),
@@ -361,18 +436,20 @@ class _FletQuillEditorControlState extends State<FletQuillEditorControl> {
 
     return LayoutControl(
       control: widget.control,
-      child: Localizations.override(
+      child: _quillScope(
         context: context,
-        delegates: const [FlutterQuillLocalizations.delegate],
         child: QuillEditor.basic(
           focusNode: _entry!.focusNode,
           controller: _entry!.controller,
           config: QuillEditorConfig(
             placeholder: placeholder,
             enableSelectionToolbar: true,
-            contextMenuBuilder: _contextMenuBuilderFor(widget.control),
+            contextMenuBuilder: _contextMenuBuilderFor(
+              widget.control,
+              _quillTheme(context),
+            ),
             textSelectionThemeData: TextSelectionThemeData(
-              cursorColor: Theme.of(context).colorScheme.primary,
+              cursorColor: _quillTheme(context).colorScheme.primary,
             ),
           ),
         ),
@@ -439,9 +516,8 @@ class _FletQuillToolbarControlState extends State<FletQuillToolbarControl> {
       return const SizedBox.shrink();
     }
 
-    return Localizations.override(
+    return _quillScope(
       context: context,
-      delegates: const [FlutterQuillLocalizations.delegate],
       child: QuillSimpleToolbar(
         key: ValueKey(controllerId),
         controller: controller,
