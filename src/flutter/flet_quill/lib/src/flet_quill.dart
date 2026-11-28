@@ -209,7 +209,7 @@ QuillEditorContextMenuBuilder _contextMenuBuilderFor(
   ThemeData theme,
 ) {
   return (BuildContext context, QuillRawEditorState rawEditorState) {
-    if (!control.getBool('enable_selection_toolbar', false)!) {
+    if (!control.getBool('enable_selection_toolbar', true)!) {
       return const SizedBox.shrink();
     }
     final anchor = rawEditorState.contextMenuAnchors.primaryAnchor;

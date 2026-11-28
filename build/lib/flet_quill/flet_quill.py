@@ -13,7 +13,7 @@ class FletQuill(ft.LayoutControl):
     show_line_height_button: bool = False
     center_toolbar: bool = False
     placeholder_text: Optional[str] = "Enter text here..."
-    enable_selection_toolbar: bool = False
+    enable_selection_toolbar: bool = True
     tooltip: Optional[str] = None
     toolbar_buttons: list[ft.Control] = field(default_factory=list)
     font_sizes: Optional[list[int]] = None
