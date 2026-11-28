@@ -13,6 +13,7 @@ class FletQuill(ft.LayoutControl):
     show_line_height_button: bool = False
     center_toolbar: bool = False
     placeholder_text: Optional[str] = "Enter text here..."
+    enable_selection_toolbar: bool = False
     tooltip: Optional[str] = None
     toolbar_buttons: list[ft.Control] = field(default_factory=list)
     font_sizes: Optional[list[int]] = None
@@ -41,6 +42,7 @@ class FletQuillEditor(ft.LayoutControl):
 
     controller_id: str = "default"
     placeholder_text: Optional[str] = "Enter text here..."
+    enable_selection_toolbar: bool = False
     # Initial content as Delta ops list.
     text_data: Optional[list[dict[str, Any]]] = None
 

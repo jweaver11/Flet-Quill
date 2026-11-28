@@ -230,6 +230,10 @@ class _FletQuillControlState extends State<FletQuillControl> {
                 controller: _controller,
                 config: QuillEditorConfig(
                   placeholder: placeholderText,
+                  enableSelectionToolbar: widget.control.getBool(
+                    'enable_selection_toolbar',
+                    false,
+                  )!,
                   textSelectionThemeData: TextSelectionThemeData(
                     cursorColor: Theme.of(context).colorScheme.primary,
                   ),
@@ -309,6 +313,10 @@ class _FletQuillEditorControlState extends State<FletQuillEditorControl> {
           controller: _entry!.controller,
           config: QuillEditorConfig(
             placeholder: placeholder,
+            enableSelectionToolbar: widget.control.getBool(
+              'enable_selection_toolbar',
+              false,
+            )!,
             textSelectionThemeData: TextSelectionThemeData(
               cursorColor: Theme.of(context).colorScheme.primary,
             ),

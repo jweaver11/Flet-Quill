@@ -4,6 +4,10 @@ from flet_quill import FletQuill, FletQuillEditor, FletQuillToolbar
 
 def main(page: ft.Page):
 
+    page.theme = ft.Theme(color_scheme_seed="#A0CAFD")
+    page.dark_theme = ft.Theme(color_scheme_seed="#A0CAFD")
+    page.theme_mode = ft.ThemeMode.DARK
+
     async def get_word_count():
         wc = 0
         doc_data = await quill_editor.save()    # Returns our delta json data (Quill Delta format)
@@ -35,6 +39,7 @@ def main(page: ft.Page):
         controller_id="default",
         text_data=[{"insert": "This is my Quill Data!\n"}],        # Pass in data
         placeholder_text="Start typing here...",
+        enable_selection_toolbar=True
     )
 
     word_count = ft.Text("Word Count: 5")   # Word count text

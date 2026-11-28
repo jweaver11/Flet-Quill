@@ -41,6 +41,10 @@ flet build macos -v
 Documents saved with the former page-break feature must have `page-break`
 embed operations removed before loading; those embeds are no longer supported.
 
+The text selection menu is disabled by default in both editor controls,
+including the right-click menu and the mobile selection toolbar. Set
+`enable_selection_toolbar=True` on `FletQuill` or `FletQuillEditor` to enable it.
+
 ## Example Code
 
 ```python

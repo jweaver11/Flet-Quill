@@ -6,6 +6,17 @@ from flet_quill import FletQuill, FletQuillEditor
 
 
 class DeltaApiTests(unittest.TestCase):
+    def test_selection_toolbar_option(self):
+        for control_type in (FletQuill, FletQuillEditor):
+            with self.subTest(control_type=control_type):
+                self.assertFalse(control_type().enable_selection_toolbar)
+                self.assertFalse(
+                    control_type(enable_selection_toolbar=False).enable_selection_toolbar
+                )
+                self.assertTrue(
+                    control_type(enable_selection_toolbar=True).enable_selection_toolbar
+                )
+
     def test_initial_delta_and_empty_content(self):
         ops = [{"insert": "Hello\n", "attributes": {"bold": True}}]
         for control_type in (FletQuill, FletQuillEditor):
