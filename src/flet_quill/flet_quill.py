@@ -42,7 +42,7 @@ class FletQuillEditor(ft.LayoutControl):
 
     controller_id: str = "default"
     placeholder_text: Optional[str] = "Enter text here..."
-    enable_selection_toolbar: bool = False
+    enable_selection_toolbar: bool = True
     # Initial content as Delta ops list.
     text_data: Optional[list[dict[str, Any]]] = None
 

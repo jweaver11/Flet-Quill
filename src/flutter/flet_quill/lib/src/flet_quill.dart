@@ -133,6 +133,64 @@ QuillSimpleToolbarConfig _toolbarConfig({
   );
 }
 
+// Flutter's stock selection toolbar renders as a full-page grey layer on
+// right-click under Flet 1.x, so build a compact menu ourselves. A builder is
+// always supplied (empty when the toolbar is disabled) so flutter_quill never
+// falls back to the stock toolbar.
+QuillEditorContextMenuBuilder _contextMenuBuilderFor(Control control) {
+  return (BuildContext context, QuillRawEditorState rawEditorState) {
+    if (!control.getBool('enable_selection_toolbar', false)!) {
+      return const SizedBox.shrink();
+    }
+    final anchor = rawEditorState.contextMenuAnchors.primaryAnchor;
+    final items = rawEditorState.contextMenuButtonItems;
+    String label(ContextMenuButtonItem item) =>
+        item.label ??
+        switch (item.type) {
+          ContextMenuButtonType.cut => 'Cut',
+          ContextMenuButtonType.copy => 'Copy',
+          ContextMenuButtonType.paste => 'Paste',
+          ContextMenuButtonType.selectAll => 'Select all',
+          _ => 'Action',
+        };
+    // Compact, explicitly sized menu so it can never expand over the page.
+    return Stack(
+      children: [
+        Positioned(
+          left: anchor.dx,
+          top: anchor.dy,
+          child: TextFieldTapRegion(
+            child: SizedBox(
+              width: 160,
+              child: Material(
+                elevation: 4,
+                borderRadius: BorderRadius.circular(6),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final item in items)
+                      InkWell(
+                        onTap: item.onPressed,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          child: Text(label(item)),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  };
+}
+
 // Post-frame focus request helper.
 void _requestFocus(FocusNode node) {
   WidgetsBinding.instance.addPostFrameCallback((_) => node.requestFocus());
@@ -230,10 +288,8 @@ class _FletQuillControlState extends State<FletQuillControl> {
                 controller: _controller,
                 config: QuillEditorConfig(
                   placeholder: placeholderText,
-                  enableSelectionToolbar: widget.control.getBool(
-                    'enable_selection_toolbar',
-                    false,
-                  )!,
+                  enableSelectionToolbar: true,
+                  contextMenuBuilder: _contextMenuBuilderFor(widget.control),
                   textSelectionThemeData: TextSelectionThemeData(
                     cursorColor: Theme.of(context).colorScheme.primary,
                   ),
@@ -313,10 +369,8 @@ class _FletQuillEditorControlState extends State<FletQuillEditorControl> {
           controller: _entry!.controller,
           config: QuillEditorConfig(
             placeholder: placeholder,
-            enableSelectionToolbar: widget.control.getBool(
-              'enable_selection_toolbar',
-              false,
-            )!,
+            enableSelectionToolbar: true,
+            contextMenuBuilder: _contextMenuBuilderFor(widget.control),
             textSelectionThemeData: TextSelectionThemeData(
               cursorColor: Theme.of(context).colorScheme.primary,
             ),
